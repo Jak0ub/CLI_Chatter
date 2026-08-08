@@ -4,8 +4,8 @@ services:
       context: .
       dockerfile: Dockerfile
       network: host
-    image: cli-chatter-server:latest
-    container_name: cli-chatter-server
+    image: jak0ub/cli_chatter:latest
+    container_name: cli_chatter_server
     restart: always
     network_mode: "host"
     environment:

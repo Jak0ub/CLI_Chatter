@@ -1,5 +1,7 @@
 # CLI_Chatter (Docker and DDoS solution provided)
 
+[![Docker Pulls](https://img.shields.io/docker/pulls/jak0ub/cli_chatter.svg)](https://hub.docker.com/r/jak0ub/cli_chatter/)
+
 ## Try it out
 
 > ℹ️ **Info:**
@@ -119,17 +121,19 @@ sudo su
 ```
 mkdir /opt/chatter
 cd /opt/chatter
-git clone https://github.com/Jak0ub/Cli_Chatter
 touch report_from_docker.txt
 chmod 666 report_from_docker.txt
-cd Cli_Chatter
 ```
 ### **EDIT THE `docker-compose.yml` PASSWORD and PACKET_LIMIT**
 
 ### Start the docker
 ```
-docker compose build --no-cache && docker compose up -d
+docker compose pull
+docker compose up -d
 ```
+
+> ℹ️ **Info:**
+>  **You can also clone whole repo and compose docker using local changes.**
 
 # DDOS protection setup
 

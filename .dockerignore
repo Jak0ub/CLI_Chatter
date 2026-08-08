@@ -1,0 +1,14 @@
+.git
+.gitignore
+readme.md
+LICENSE
+client.py
+__pycache__/
+*.pyc
+venv/
+.venv/
+report.txt
+report_from_docker.txt
+.env
+docker-compose.yml
+.github/
