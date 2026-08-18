@@ -184,8 +184,8 @@ sudo systemctl enable fail2ban
 
 # Caddy setup (http to https for metadata leakage prevention)
 
-* First I registered domain at Cloudflare.
-    * WHY? Because CloudFlare solves the `CF-Connecting-IP` header for me. I can fully rely on the integrity of this header. If someone does tamper with the hearer, Cloudflare drops the request. I do strongly recommend chosing Cloudflare, but do your own research.
+* First I registered domain at Cloudflare. I also turned on  the Cloudflare proxy.
+    * WHY? Because CloudFlare solves the `CF-Connecting-IP` header for me. I can fully rely on the integrity of this header. If someone does tamper with the hearer, Cloudflare drops the request. I do strongly recommend chosing Cloudflare, but do as you see fit yourself.
 * Then I bought a VPS.
 * I installed the docker, edited the `docker-compose.yml` and then I edited the `server.py` file. **DONT JUST COPY PASTE, READ IT THROUGH**:
 ```
@@ -217,6 +217,15 @@ systemctl restart caddy
 systemctl enable caddy
 docker compose build --no-cache && docker compose up -d
 ```
+
+* As for the Cloudflare solution, I enabled only Cloudflare origin IP using ufw so I can fully rely on the `CF-Connecting-IP` header. [Source](https://www.cloudflare.com/ips-v4)
+  
+```
+for ip in $(curl -s https://www.cloudflare.com/ips-v4); do
+  sudo ufw allow from $ip to any port 443 proto tcp
+done
+```
+
 * Last step was integrating the fail2ban solution, and that's about it!
 
 > ⚠️ **Warning:**
