@@ -4,17 +4,16 @@ import threading, time
 from prompt_toolkit import PromptSession
 from prompt_toolkit.patch_stdout import patch_stdout
 
-def send_msg(server,msg,pub_key_room,server_key, nickname_id, private_key):
+def send_msg(server, msg, pub_key_room, server_key, nickname_id, private_key) -> None:
     msg_enc = crypto.base64_encode(crypto.encrypt(pub_key_room, msg))
     lines = [f"{time.time()}", f"{nickname_id}", f"send_msg", msg_enc.decode()]
     x = send_data(server, server_key, lines)
-    response = load_response(x, private_key, server_key, server, nickname_id)
-    if response != "OK":
+    if load_response(x, private_key, server_key, server, nickname_id) != "OK":
         print("Server-side error while sending message")
         others.quit_all()
-    return True
 
-def load_new_msg(server, public_key_room, private_key_room,private_key, server_key, nickname_id, room_password):
+
+def load_new_msg(server, public_key_room, private_key_room, private_key, server_key, nickname_id, room_password) -> None:
     while True:
         try:
             lines = [f"{time.time()}", f"{nickname_id}", "load_msg", "BLOB"]
@@ -57,7 +56,7 @@ def mitm_possible(server, server_key, nickname_id):
     lines = [f"{time.time()}", f"{nickname_id}", f"QUIT", "BLOB"]
     #Delete all logs
     send_data(server, server_key, lines)
-    others.quit()
+    others.quit_all()
 
 def send_data(server, server_key, lines):
     if type(lines) == list: lines = "\n".join(lines)
@@ -85,7 +84,7 @@ def main():
     private_key, public_key = crypto.generate_keys()
     server = input("Enter the server ip/domain w or w/o a port(ex. https://server.com): ")
     access_code = others.get_safe_input("Enter the server access code: ")
-    
+
     r = rq.get(f"{server}/key.pub")
     server_key = crypto.retrieve_key((r.text), access_code, 0)
     access = False
@@ -102,7 +101,7 @@ def main():
             nickname = input("Nickname is taken, enter another one: ")
         elif response == "TMC":
             input("Your IP has too many clients active atp, try again later\nEnter to continue")
-            others.quit()
+            others.quit_all()
         elif len(response) == 16: #Recieved the Private ID
             nickname_id = response
             access = True
@@ -167,7 +166,7 @@ def main():
             elif response == "BANNED":
                 others.clear(clear_cmd)
                 print(">> Too many wrong guesses, you were banned.")
-                others.quit()
+                others.quit_all()
             else:
                 try:
                     response = crypto.base64_decode(response)
@@ -188,9 +187,8 @@ def main():
     session = PromptSession()
     t = threading.Thread(target=load_new_msg, args=(server, public_key_room, private_key_room,private_key, server_key, nickname_id, room_password))
     t.start()#Start recieving msg
-    chatting = True
     with patch_stdout():
-        while chatting:
+        while True:
             my_msg = session.prompt("> ")
             if my_msg == None: continue
             if my_msg.lower() == "/details":
@@ -198,7 +196,7 @@ def main():
                 response = load_response(x, private_key, server_key, server, nickname_id)
                 print(f">> {response} online")
             else:
-                chatting = send_msg(server, my_msg, public_key_room, server_key, nickname_id, private_key)
+                send_msg(server, my_msg, public_key_room, server_key, nickname_id, private_key)
                 if my_msg.lower() == "/quit":
                     lines = [f"{time.time()}", f"{nickname_id}", "QUIT", "BLOB"]
                     x = send_data(server, server_key, lines)
@@ -213,3 +211,4 @@ if __name__ == "__main__":
         main()
     except rq.exceptions.ConnectionError:
         print("Server offline or your IP is banned")
+        others.quit_all()
